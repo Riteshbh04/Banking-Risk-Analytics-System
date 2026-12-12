@@ -1,0 +1,13 @@
+package com.banking.risk;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class BankingRiskAnalyticsApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(BankingRiskAnalyticsApplication.class, args);
+    }
+
+}

@@ -1,0 +1,3104 @@
+```
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Banking Risk Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+        }
+
+        /* =========================
+           MAIN LAYOUT
+        ========================== */
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+
+        /* =========================
+           SIDEBAR
+        ========================== */
+
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            color: white;
+            padding: 25px 18px;
+
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+        .logo {
+            padding: 10px 12px 30px;
+        }
+
+        .logo h2 {
+            font-size: 21px;
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 5px;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+
+            padding: 0 12px;
+            margin-bottom: 10px;
+
+            letter-spacing: 1px;
+        }
+
+        .menu {
+            list-style: none;
+        }
+
+        .menu li {
+            margin-bottom: 5px;
+        }
+
+        .menu a {
+            display: block;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            color: #d1d5db;
+
+            text-decoration: none;
+
+            font-size: 14px;
+
+            transition: 0.2s;
+        }
+
+        .menu a:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .menu a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================== */
+
+        .main {
+            margin-left: 250px;
+
+            width: calc(100% - 250px);
+        }
+
+
+        /* =========================
+           TOPBAR
+        ========================== */
+
+        .topbar {
+            height: 72px;
+
+            background: white;
+
+            border-bottom: 1px solid #e5e7eb;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 35px;
+        }
+
+        .topbar-left h1 {
+            font-size: 22px;
+        }
+
+        .topbar-left p {
+            font-size: 13px;
+
+            color: #6b7280;
+
+            margin-top: 4px;
+        }
+
+        .profile {
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 50%;
+
+            background: #2563eb;
+
+            color: white;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-weight: bold;
+        }
+
+        .profile-info strong {
+            display: block;
+
+            font-size: 13px;
+        }
+
+        .profile-info span {
+            font-size: 11px;
+
+            color: #6b7280;
+        }
+
+
+        /* =========================
+           CONTENT
+        ========================== */
+
+        .content {
+            padding: 30px 35px;
+        }
+
+
+        /* =========================
+           SECTION HEADER
+        ========================== */
+
+        .section-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin: 32px 0 18px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+        }
+
+        .section-header span {
+            font-size: 12px;
+
+            color: #6b7280;
+        }
+
+
+        /* =========================
+           KPI CARDS
+        ========================== */
+
+        .kpi-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 22px;
+
+            box-shadow:
+                    0 2px 6px
+                    rgba(0, 0, 0, 0.03);
+        }
+
+        .kpi-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+        }
+
+        .kpi-title {
+            font-size: 13px;
+
+            color: #6b7280;
+        }
+
+        .kpi-icon {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 8px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 17px;
+        }
+
+        .blue-icon {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .green-icon {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .purple-icon {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .orange-icon {
+            background: #fff7ed;
+            color: #ea580c;
+        }
+
+        .kpi-value {
+            font-size: 30px;
+
+            font-weight: bold;
+
+            margin-top: 18px;
+        }
+
+        .kpi-subtitle {
+            font-size: 11px;
+
+            color: #9ca3af;
+
+            margin-top: 7px;
+        }
+
+
+        /* =========================
+           RISK CARDS
+        ========================== */
+
+        .risk-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+        }
+
+        .risk-card {
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 22px;
+
+            border: 1px solid #e5e7eb;
+
+            position: relative;
+
+            overflow: hidden;
+        }
+
+        .low-card {
+            border-left: 4px solid #10b981;
+        }
+
+        .medium-card {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .high-card {
+            border-left: 4px solid #ef4444;
+        }
+
+        .score-card {
+            border-left: 4px solid #2563eb;
+        }
+
+        .risk-label {
+            font-size: 13px;
+
+            color: #6b7280;
+        }
+
+        .risk-number {
+            font-size: 30px;
+
+            font-weight: bold;
+
+            margin-top: 12px;
+        }
+
+        .low-number {
+            color: #059669;
+        }
+
+        .medium-number {
+            color: #d97706;
+        }
+
+        .high-number {
+            color: #dc2626;
+        }
+
+        .score-number {
+            color: #2563eb;
+        }
+
+
+        /* =========================
+           ANALYTICS
+        ========================== */
+
+        .analytics-grid {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 24px;
+
+            min-height: 360px;
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+
+            margin-bottom: 5px;
+        }
+
+        .chart-card > p {
+            color: #9ca3af;
+
+            font-size: 12px;
+
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 270px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+        }
+
+
+        /* =========================
+           RISK ENGINE SUMMARY
+        ========================== */
+
+        .summary-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            padding: 14px 0;
+
+            border-bottom: 1px solid #f1f5f9;
+
+            font-size: 13px;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #4b5563;
+        }
+
+        .summary-value {
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           RISK TABLE
+        ========================== */
+
+        .table-card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 12px;
+
+            padding: 24px;
+
+            overflow: hidden;
+        }
+
+        .table-controls {
+            display: flex;
+
+            gap: 12px;
+
+            margin-bottom: 20px;
+
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+
+            min-width: 220px;
+
+            padding: 11px 14px;
+
+            border: 1px solid #d1d5db;
+
+            border-radius: 8px;
+
+            outline: none;
+
+            font-size: 13px;
+        }
+
+        .search-box:focus {
+            border-color: #2563eb;
+
+            box-shadow:
+                    0 0 0 3px
+                    rgba(37, 99, 235, 0.1);
+        }
+
+        .risk-filter {
+            padding: 11px 14px;
+
+            border: 1px solid #d1d5db;
+
+            border-radius: 8px;
+
+            background: white;
+
+            font-size: 13px;
+
+            min-width: 150px;
+
+            outline: none;
+        }
+
+        .risk-filter:focus {
+            border-color: #2563eb;
+        }
+
+        .table-wrapper {
+            width: 100%;
+
+            overflow-x: auto;
+        }
+
+        .risk-table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 900px;
+        }
+
+        .risk-table th {
+            background: #f8fafc;
+
+            color: #64748b;
+
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.5px;
+
+            text-align: left;
+
+            padding: 13px 12px;
+
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .risk-table td {
+            padding: 15px 12px;
+
+            font-size: 13px;
+
+            border-bottom: 1px solid #f1f5f9;
+
+            vertical-align: middle;
+        }
+
+        .risk-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .transaction-id {
+            font-weight: bold;
+
+            color: #2563eb;
+        }
+
+        .amount {
+            font-weight: bold;
+        }
+
+        .risk-badge {
+            display: inline-block;
+
+            padding: 5px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+        }
+
+        .badge-low {
+            background: #ecfdf5;
+
+            color: #047857;
+        }
+
+        .badge-medium {
+            background: #fffbeb;
+
+            color: #b45309;
+        }
+
+        .badge-high {
+            background: #fef2f2;
+
+            color: #b91c1c;
+        }
+
+        .score {
+            font-weight: bold;
+        }
+
+        .reason-list {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 5px;
+
+            max-width: 300px;
+        }
+
+        .reason {
+            background: #f1f5f9;
+
+            color: #475569;
+
+            padding: 4px 7px;
+
+            border-radius: 5px;
+
+            font-size: 10px;
+        }
+
+        .table-status {
+            padding: 30px;
+
+            text-align: center;
+
+            color: #9ca3af;
+
+            font-size: 13px;
+        }
+
+        .pagination-info {
+            margin-top: 15px;
+
+            font-size: 12px;
+
+            color: #6b7280;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================== */
+
+        .footer {
+            text-align: center;
+
+            padding: 25px;
+
+            color: #9ca3af;
+
+            font-size: 11px;
+        }
+
+
+
+        .page-view { width: 100%; }
+
+        .secondary-button {
+            border: 1px solid #d1d5db;
+            background: white;
+            color: #374151;
+            border-radius: 8px;
+            padding: 9px 15px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .secondary-button:hover { background: #f8fafc; }
+
+        .action-button {
+            border: none;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 7px;
+            padding: 7px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .action-button:hover { background: #dbeafe; }
+
+        .customer-risk-panel { margin-top: 30px; }
+
+        .customer-score-big {
+            font-size: 42px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 45px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================== */
+
+        @media (max-width: 1100px) {
+
+            .kpi-grid,
+            .risk-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+                width: 70px;
+
+                padding: 15px 8px;
+            }
+
+            .logo h2 {
+                font-size: 0;
+            }
+
+            .logo h2::after {
+                content: "BR";
+
+                font-size: 20px;
+            }
+
+            .logo p,
+            .menu-title {
+                display: none;
+            }
+
+            .menu a {
+                font-size: 0;
+
+                text-align: center;
+            }
+
+            .main {
+                margin-left: 70px;
+
+                width: calc(100% - 70px);
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .kpi-grid,
+            .risk-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h2>
+                Banking <span>Risk</span>
+            </h2>
+
+            <p>
+                Analytics Platform
+            </p>
+
+        </div>
+
+
+        <div class="menu-title">
+            Main Menu
+        </div>
+
+
+        <ul class="menu">
+
+            <li>
+                <a href="#" class="nav-link active" data-view="dashboard">
+                    📊 Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link" data-view="customers">
+                    👥 Customers
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link" data-view="accounts">
+                    💳 Accounts
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link" data-view="transactions">
+                    💸 Transactions
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link" data-view="loans">
+                    🏦 Loans
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link" data-view="risk">
+                    ⚠️ Risk Monitoring
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link" data-view="repayments">
+                    📅 Repayments
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================== -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <h1 id="pageTitle">
+                    Dashboard
+                </h1>
+
+                <p id="pageSubtitle">
+                    Banking risk monitoring and analytics
+                </p>
+
+            </div>
+
+
+            <div class="profile">
+
+                <div class="profile-avatar">
+                    RA
+                </div>
+
+                <div class="profile-info">
+
+                    <strong>
+                        Risk Analyst
+                    </strong>
+
+                    <span>
+                        Internal Dashboard
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENT -->
+
+        <section class="content">
+            <div id="dashboardView" class="page-view">
+
+
+                <!-- =========================
+                     BANKING OVERVIEW
+                ========================== -->
+
+                <div class="section-header">
+
+                    <h2>
+                        Banking Overview
+                    </h2>
+
+                    <span>
+                    Current database records
+                </span>
+
+                </div>
+
+
+                <div class="kpi-grid">
+
+
+                    <div class="card">
+
+                        <div class="kpi-header">
+
+                        <span class="kpi-title">
+                            Total Customers
+                        </span>
+
+                            <div class="kpi-icon blue-icon">
+                                👥
+                            </div>
+
+                        </div>
+
+                        <div
+                                class="kpi-value"
+                                id="customerCount">
+                            --
+                        </div>
+
+                        <div class="kpi-subtitle">
+                            Registered customers
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="kpi-header">
+
+                        <span class="kpi-title">
+                            Total Accounts
+                        </span>
+
+                            <div class="kpi-icon green-icon">
+                                💳
+                            </div>
+
+                        </div>
+
+                        <div
+                                class="kpi-value"
+                                id="accountCount">
+                            --
+                        </div>
+
+                        <div class="kpi-subtitle">
+                            Active and existing accounts
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="kpi-header">
+
+                        <span class="kpi-title">
+                            Total Transactions
+                        </span>
+
+                            <div class="kpi-icon purple-icon">
+                                💸
+                            </div>
+
+                        </div>
+
+                        <div
+                                class="kpi-value"
+                                id="transactionCount">
+                            --
+                        </div>
+
+                        <div class="kpi-subtitle">
+                            Recorded transactions
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="kpi-header">
+
+                        <span class="kpi-title">
+                            Total Loans
+                        </span>
+
+                            <div class="kpi-icon orange-icon">
+                                🏦
+                            </div>
+
+                        </div>
+
+                        <div
+                                class="kpi-value"
+                                id="loanCount">
+                            --
+                        </div>
+
+                        <div class="kpi-subtitle">
+                            Loan records
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================
+                     RISK OVERVIEW
+                ========================== -->
+
+                <div class="section-header">
+
+                    <h2>
+                        Risk Overview
+                    </h2>
+
+                    <span>
+                    Rule-based risk engine
+                </span>
+
+                </div>
+
+
+                <div class="risk-grid">
+
+
+                    <div class="risk-card low-card">
+
+                        <div class="risk-label">
+                            Low Risk Transactions
+                        </div>
+
+                        <div
+                                class="risk-number low-number"
+                                id="lowRiskCount">
+                            --
+                        </div>
+
+                    </div>
+
+
+                    <div class="risk-card medium-card">
+
+                        <div class="risk-label">
+                            Medium Risk Transactions
+                        </div>
+
+                        <div
+                                class="risk-number medium-number"
+                                id="mediumRiskCount">
+                            --
+                        </div>
+
+                    </div>
+
+
+                    <div class="risk-card high-card">
+
+                        <div class="risk-label">
+                            High Risk Transactions
+                        </div>
+
+                        <div
+                                class="risk-number high-number"
+                                id="highRiskCount">
+                            --
+                        </div>
+
+                    </div>
+
+
+                    <div class="risk-card score-card">
+
+                        <div class="risk-label">
+                            Average Risk Score
+                        </div>
+
+                        <div
+                                class="risk-number score-number"
+                                id="averageRiskScore">
+                            --
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================
+                     ANALYTICS
+                ========================== -->
+
+                <div class="section-header">
+
+                    <h2>
+                        Risk Analytics
+                    </h2>
+
+                    <span>
+                    Transaction risk distribution
+                </span>
+
+                </div>
+
+
+                <div class="analytics-grid">
+
+
+                    <div class="chart-card">
+
+                        <h3>
+                            Risk Distribution
+                        </h3>
+
+                        <p>
+                            Distribution of risk-scored transactions
+                        </p>
+
+                        <div class="chart-container">
+
+                            <canvas id="riskChart"></canvas>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="chart-card">
+
+                        <h3>
+                            Risk Engine Summary
+                        </h3>
+
+                        <p>
+                            Current scoring configuration
+                        </p>
+
+
+                        <div style="margin-top: 25px;">
+
+                            <div class="summary-row">
+
+                            <span class="summary-label">
+                                Risk score range
+                            </span>
+
+                                <strong class="summary-value">
+                                    0 - 100
+                                </strong>
+
+                            </div>
+
+
+                            <div class="summary-row">
+
+                            <span class="summary-label">
+                                Low risk
+                            </span>
+
+                                <strong
+                                        class="summary-value"
+                                        style="color:#059669;">
+                                    0 - 29
+                                </strong>
+
+                            </div>
+
+
+                            <div class="summary-row">
+
+                            <span class="summary-label">
+                                Medium risk
+                            </span>
+
+                                <strong
+                                        class="summary-value"
+                                        style="color:#d97706;">
+                                    30 - 59
+                                </strong>
+
+                            </div>
+
+
+                            <div class="summary-row">
+
+                            <span class="summary-label">
+                                High risk
+                            </span>
+
+                                <strong
+                                        class="summary-value"
+                                        style="color:#dc2626;">
+                                    60 - 100
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- =========================
+                     RISK MONITORING
+                ========================== -->
+
+                <div class="section-header">
+
+                    <h2>
+                        Risk Monitoring
+                    </h2>
+
+                    <span>
+                    Detailed transaction analysis
+                </span>
+
+                </div>
+
+
+                <div class="table-card">
+
+
+                    <!-- CONTROLS -->
+
+                    <div class="table-controls">
+
+                        <input
+                                type="text"
+                                id="transactionSearch"
+                                class="search-box"
+                                placeholder="Search transaction ID or transaction type...">
+
+
+                        <select
+                                id="riskFilter"
+                                class="risk-filter">
+
+                            <option value="ALL">
+                                All Risk Levels
+                            </option>
+
+                            <option value="HIGH">
+                                High Risk
+                            </option>
+
+                            <option value="MEDIUM">
+                                Medium Risk
+                            </option>
+
+                            <option value="LOW">
+                                Low Risk
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TABLE -->
+
+                    <div class="table-wrapper">
+
+                        <table class="risk-table">
+
+                            <thead>
+
+                            <tr>
+
+                                <th>
+                                    Transaction
+                                </th>
+
+                                <th>
+                                    Type
+                                </th>
+
+                                <th>
+                                    Amount
+                                </th>
+
+                                <th>
+                                    Date
+                                </th>
+
+                                <th>
+                                    Risk Score
+                                </th>
+
+                                <th>
+                                    Risk Level
+                                </th>
+
+                                <th>
+                                    Risk Reasons
+                                </th>
+
+                            </tr>
+
+                            </thead>
+
+
+                            <tbody id="riskTableBody">
+
+                            <tr>
+
+                                <td
+                                        colspan="7"
+                                        class="table-status">
+
+                                    Loading risk transactions...
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div
+                            id="paginationInfo"
+                            class="pagination-info">
+
+                        Loading...
+
+                    </div>
+
+
+                </div>
+
+
+
+            </div>
+
+
+            <div id="accountsView" class="page-view" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Accounts</h2>
+                        <span>Account records and customer relationships</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-controls">
+                        <input
+                                type="text"
+                                id="accountSearch"
+                                class="search-box"
+                                placeholder="Search account ID, customer ID or account type..."
+                        >
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="risk-table">
+                            <thead>
+                            <tr>
+                                <th>Account ID</th>
+                                <th>Customer ID</th>
+                                <th>Account Type</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th>Opened Date</th>
+                            </tr>
+                            </thead>
+                            <tbody id="accountTableBody">
+                            <tr>
+                                <td colspan="6" class="table-status">
+                                    Loading accounts...
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="accountPaginationInfo" class="pagination-info"></div>
+                </div>
+            </div>
+
+
+            <div id="transactionsView" class="page-view" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Transactions</h2>
+                        <span>Transaction records and rule-based risk analysis</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-controls">
+                        <input
+                                type="text"
+                                id="transactionPageSearch"
+                                class="search-box"
+                                placeholder="Search transaction ID or transaction type..."
+                        >
+
+                        <select id="transactionPageRiskFilter" class="risk-filter">
+                            <option value="ALL">All Risk Levels</option>
+                            <option value="HIGH">High Risk</option>
+                            <option value="MEDIUM">Medium Risk</option>
+                            <option value="LOW">Low Risk</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="risk-table">
+                            <thead>
+                            <tr>
+                                <th>Transaction</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Risk Score</th>
+                                <th>Risk Level</th>
+                                <th>Risk Reasons</th>
+                            </tr>
+                            </thead>
+                            <tbody id="transactionPageTableBody">
+                            <tr>
+                                <td colspan="7" class="table-status">
+                                    Loading transactions...
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="transactionPagePaginationInfo" class="pagination-info"></div>
+                </div>
+            </div>
+
+
+            <div id="loansView" class="page-view" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Loans</h2>
+                        <span>Loan portfolio and repayment status</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-controls">
+                        <input
+                                type="text"
+                                id="loanSearch"
+                                class="search-box"
+                                placeholder="Search loan ID, customer ID or loan type..."
+                        >
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="risk-table">
+                            <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Customer ID</th>
+                                <th>Loan Type</th>
+                                <th>Loan Amount</th>
+                                <th>Interest Rate</th>
+                                <th>Status</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                            </tr>
+                            </thead>
+                            <tbody id="loanTableBody">
+                            <tr>
+                                <td colspan="8" class="table-status">
+                                    Loading loans...
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="loanPaginationInfo" class="pagination-info"></div>
+                </div>
+            </div>
+
+
+            <div id="repaymentsView" class="page-view" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Repayments</h2>
+                        <span>Loan repayment monitoring</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-controls">
+                        <input
+                                type="text"
+                                id="repaymentSearch"
+                                class="search-box"
+                                placeholder="Search repayment ID or loan ID..."
+                        >
+
+                        <select id="repaymentStatusFilter" class="risk-filter">
+                            <option value="ALL">All Statuses</option>
+                            <option value="PAID">Paid</option>
+                            <option value="LATE">Late</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="MISSED">Missed</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="risk-table">
+                            <thead>
+                            <tr>
+                                <th>Repayment ID</th>
+                                <th>Loan ID</th>
+                                <th>Due Date</th>
+                                <th>Payment Date</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                            </thead>
+                            <tbody id="repaymentTableBody">
+                            <tr>
+                                <td colspan="6" class="table-status">
+                                    Loading repayments...
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="repaymentPaginationInfo" class="pagination-info"></div>
+                </div>
+            </div>
+
+            <div id="customersView" class="page-view" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h2>Customers</h2>
+                        <span>Customer records and risk summary</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-controls">
+                        <input type="text" id="customerSearch" class="search-box"
+                               placeholder="Search customer ID or name...">
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="risk-table">
+                            <thead>
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Name</th>
+                                <th>City</th>
+                                <th>Customer Since</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="customerTableBody">
+                            <tr>
+                                <td colspan="5" class="table-status">Loading customers...</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="customerPaginationInfo" class="pagination-info"></div>
+                </div>
+
+                <div id="customerRiskPanel" class="customer-risk-panel" style="display:none;">
+                    <div class="section-header">
+                        <div>
+                            <h2 id="selectedCustomerName">Customer Risk Details</h2>
+                            <span id="selectedCustomerId">Customer ID</span>
+                        </div>
+                        <button id="closeCustomerRisk" class="secondary-button">Close</button>
+                    </div>
+
+                    <div class="risk-grid">
+                        <div class="risk-card score-card">
+                            <div class="risk-label">Transactions</div>
+                            <div class="risk-number score-number" id="customerTransactionCount">--</div>
+                        </div>
+                        <div class="risk-card low-card">
+                            <div class="risk-label">Low Risk</div>
+                            <div class="risk-number low-number" id="customerLowRisk">--</div>
+                        </div>
+                        <div class="risk-card medium-card">
+                            <div class="risk-label">Medium Risk</div>
+                            <div class="risk-number medium-number" id="customerMediumRisk">--</div>
+                        </div>
+                        <div class="risk-card high-card">
+                            <div class="risk-label">High Risk</div>
+                            <div class="risk-number high-number" id="customerHighRisk">--</div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-grid" style="margin-top:20px;">
+                        <div class="chart-card">
+                            <h3>Average Risk Score</h3>
+                            <p>Average score across this customer's transactions</p>
+                            <div class="customer-score-big" id="customerAverageScore">--</div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Highest Risk Score</h3>
+                            <p>Highest transaction risk score for this customer</p>
+                            <div class="customer-score-big" id="customerHighestScore">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+
+            Banking Risk Analytics
+            · Internal Risk Monitoring Dashboard
+
+        </footer>
+
+
+    </main>
+
+</div>
+
+
+<script>
+
+
+    /* =====================================================
+       GLOBAL VARIABLES
+    ===================================================== */
+
+    let riskChart;
+
+    let riskTransactions = [];
+
+
+    /* =====================================================
+       LOAD DASHBOARD
+    ===================================================== */
+
+    async function loadDashboardData() {
+
+        try {
+
+
+            const [
+
+                customersResponse,
+
+                accountsResponse,
+
+                transactionsResponse,
+
+                loansResponse,
+
+                riskResponse,
+
+                riskDetailsResponse
+
+            ] = await Promise.all([
+
+                fetch('/api/customers'),
+
+                fetch('/api/accounts'),
+
+                fetch('/api/transactions'),
+
+                fetch('/api/loans'),
+
+                fetch('/api/transactions/risk-summary'),
+
+                fetch('/api/transactions/risk-details')
+
+            ]);
+
+
+            const customers =
+                await customersResponse.json();
+
+
+            const accounts =
+                await accountsResponse.json();
+
+
+            const transactions =
+                await transactionsResponse.json();
+
+
+            const loans =
+                await loansResponse.json();
+
+
+            const riskSummary =
+                await riskResponse.json();
+
+
+            riskTransactions =
+                await riskDetailsResponse.json();
+
+
+            /* =================================================
+               GENERAL KPIs
+            ================================================= */
+
+            document.getElementById(
+                'customerCount'
+            ).textContent =
+                customers.length;
+
+
+            document.getElementById(
+                'accountCount'
+            ).textContent =
+                accounts.length;
+
+
+            document.getElementById(
+                'transactionCount'
+            ).textContent =
+                transactions.length;
+
+
+            document.getElementById(
+                'loanCount'
+            ).textContent =
+                loans.length;
+
+
+            /* =================================================
+               RISK KPIs
+            ================================================= */
+
+            document.getElementById(
+                'lowRiskCount'
+            ).textContent =
+                riskSummary.lowRiskTransactions;
+
+
+            document.getElementById(
+                'mediumRiskCount'
+            ).textContent =
+                riskSummary.mediumRiskTransactions;
+
+
+            document.getElementById(
+                'highRiskCount'
+            ).textContent =
+                riskSummary.highRiskTransactions;
+
+
+            document.getElementById(
+                'averageRiskScore'
+            ).textContent =
+                riskSummary.averageRiskScore;
+
+
+            /* =================================================
+               CHART
+            ================================================= */
+
+            createRiskChart(
+
+                riskSummary.lowRiskTransactions,
+
+                riskSummary.mediumRiskTransactions,
+
+                riskSummary.highRiskTransactions
+
+            );
+
+
+            /* =================================================
+               TABLE
+            ================================================= */
+
+            renderRiskTable();
+
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Error loading dashboard:",
+                error
+            );
+
+
+            document.getElementById(
+                'riskTableBody'
+            ).innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="table-status">
+
+                        Unable to load risk transactions.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CREATE RISK CHART
+    ===================================================== */
+
+    function createRiskChart(
+        lowRisk,
+        mediumRisk,
+        highRisk
+    ) {
+
+
+        const ctx =
+            document
+                .getElementById('riskChart')
+                .getContext('2d');
+
+
+        if (riskChart) {
+
+            riskChart.destroy();
+
+        }
+
+
+        riskChart =
+            new Chart(
+
+                ctx,
+
+                {
+
+                    type: 'doughnut',
+
+                    data: {
+
+                        labels: [
+
+                            'Low Risk',
+
+                            'Medium Risk',
+
+                            'High Risk'
+
+                        ],
+
+                        datasets: [
+
+                            {
+
+                                data: [
+
+                                    lowRisk,
+
+                                    mediumRisk,
+
+                                    highRisk
+
+                                ],
+
+                                backgroundColor: [
+
+                                    '#10b981',
+
+                                    '#f59e0b',
+
+                                    '#ef4444'
+
+                                ],
+
+                                borderWidth: 0
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        cutout: '68%',
+
+                        plugins: {
+
+                            legend: {
+
+                                position: 'bottom',
+
+                                labels: {
+
+                                    padding: 20,
+
+                                    usePointStyle: true
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            );
+
+    }
+
+
+    /* =====================================================
+       RENDER RISK TABLE
+    ===================================================== */
+
+    function renderRiskTable() {
+
+
+        const searchValue =
+            document
+                .getElementById(
+                    'transactionSearch'
+                )
+                .value
+                .toLowerCase()
+                .trim();
+
+
+        const selectedRisk =
+            document
+                .getElementById(
+                    'riskFilter'
+                )
+                .value;
+
+
+        const filteredTransactions =
+            riskTransactions.filter(
+                transaction => {
+
+
+                    const matchesSearch =
+
+                        String(
+                            transaction.transactionId
+                        )
+                            .toLowerCase()
+                            .includes(searchValue)
+
+                        ||
+
+                        String(
+                            transaction.transactionType
+                        )
+                            .toLowerCase()
+                            .includes(searchValue);
+
+
+                    const matchesRisk =
+
+                        selectedRisk === 'ALL'
+
+                        ||
+
+                        transaction.riskLevel ===
+                        selectedRisk;
+
+
+                    return (
+                        matchesSearch &&
+                        matchesRisk
+                    );
+
+                }
+            );
+
+
+        const tableBody =
+            document.getElementById(
+                'riskTableBody'
+            );
+
+
+        if (filteredTransactions.length === 0) {
+
+            tableBody.innerHTML = `
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="table-status">
+
+                        No transactions match
+                        the selected filters.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+
+            document.getElementById(
+                'paginationInfo'
+            ).textContent =
+                '0 transactions found.';
+
+
+            return;
+
+        }
+
+
+        /*
+         * Display highest-risk transactions first.
+         */
+        filteredTransactions.sort(
+            (a, b) =>
+                b.riskScore - a.riskScore
+        );
+
+
+        tableBody.innerHTML =
+            filteredTransactions
+                .map(
+                    transaction =>
+                        createTransactionRow(
+                            transaction
+                        )
+                )
+                .join('');
+
+
+        document.getElementById(
+            'paginationInfo'
+        ).textContent =
+            `Showing ${filteredTransactions.length} of ${riskTransactions.length} risk-scored transactions.`;
+
+    }
+
+
+    /* =====================================================
+       CREATE TABLE ROW
+    ===================================================== */
+
+    function createTransactionRow(
+        transaction
+    ) {
+
+
+        const riskClass =
+
+            transaction.riskLevel === 'HIGH'
+
+                ? 'badge-high'
+
+                : transaction.riskLevel === 'MEDIUM'
+
+                    ? 'badge-medium'
+
+                    : 'badge-low';
+
+
+        const formattedAmount =
+            Number(
+                transaction.amount
+            ).toLocaleString(
+                'en-IN',
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+
+
+        const formattedDate =
+            transaction.transactionDate
+                ? new Date(
+                    transaction.transactionDate
+                ).toLocaleDateString(
+                    'en-IN'
+                )
+                : '-';
+
+
+        const reasons =
+            transaction.reasons &&
+            transaction.reasons.length > 0
+
+                ? transaction.reasons
+                    .map(
+                        reason =>
+                            `<span class="reason">${escapeHtml(reason)}</span>`
+                    )
+                    .join('')
+
+                : `<span class="reason">No specific indicators</span>`;
+
+
+        return `
+
+            <tr>
+
+                <td>
+
+                    <span class="transaction-id">
+
+                        #${transaction.transactionId}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    ${escapeHtml(
+            transaction.transactionType || '-'
+        )}
+
+                </td>
+
+
+                <td>
+
+                    <span class="amount">
+
+                        ${escapeHtml(
+            transaction.currency || ''
+        )}
+
+                        ${formattedAmount}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    ${formattedDate}
+
+                </td>
+
+
+                <td>
+
+                    <span class="score">
+
+                        ${transaction.riskScore.toFixed(2)}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="risk-badge ${riskClass}">
+
+                        ${transaction.riskLevel}
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="reason-list">
+
+                        ${reasons}
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* =====================================================
+       HTML ESCAPING
+    ===================================================== */
+
+    function escapeHtml(value) {
+
+        return String(value)
+
+            .replace(/&/g, '&amp;')
+
+            .replace(/</g, '&lt;')
+
+            .replace(/>/g, '&gt;')
+
+            .replace(/"/g, '&quot;')
+
+            .replace(/'/g, '&#039;');
+
+    }
+
+
+    /* =====================================================
+       FILTER EVENTS
+    ===================================================== */
+
+    document
+        .getElementById(
+            'transactionSearch'
+        )
+        .addEventListener(
+            'input',
+            renderRiskTable
+        );
+
+
+    document
+        .getElementById(
+            'riskFilter'
+        )
+        .addEventListener(
+            'change',
+            renderRiskTable
+        );
+
+
+
+    /* =====================================================
+       SIDEBAR NAVIGATION
+    ===================================================== */
+
+    let allCustomers = [];
+
+    const pageConfig = {
+        dashboard: ["Dashboard", "Banking risk monitoring and analytics"],
+        customers: ["Customers", "Customer records and risk summary"],
+        accounts: ["Accounts", "Account records and customer relationships"],
+        transactions: ["Transactions", "Transaction analysis"],
+        loans: ["Loans", "Loan portfolio and repayment status"],
+        repayments: ["Repayments", "Loan repayment monitoring"],
+        risk: ["Risk Monitoring", "Rule-based transaction risk analysis"]
+    };
+
+    function showView(viewName) {
+        document.getElementById("dashboardView").style.display =
+            (viewName === "dashboard" || viewName === "risk") ? "block" : "none";
+
+        document.getElementById("customersView").style.display =
+            viewName === "customers" ? "block" : "none";
+
+        document.getElementById("accountsView").style.display =
+            viewName === "accounts" ? "block" : "none";
+
+        document.getElementById("transactionsView").style.display =
+            viewName === "transactions" ? "block" : "none";
+
+        document.getElementById("loansView").style.display =
+            viewName === "loans" ? "block" : "none";
+
+        document.getElementById("repaymentsView").style.display =
+            viewName === "repayments" ? "block" : "none";
+
+        document.querySelectorAll(".nav-link").forEach(link => {
+            link.classList.toggle("active", link.dataset.view === viewName);
+        });
+
+        const config = pageConfig[viewName] || pageConfig.dashboard;
+        document.getElementById("pageTitle").textContent = config[0];
+        document.getElementById("pageSubtitle").textContent = config[1];
+
+        if (viewName === "accounts") {
+            loadAccounts();
+            return;
+        }
+
+        if (viewName === "transactions") {
+            loadTransactionPage();
+            return;
+        }
+
+        if (viewName === "loans") {
+            loadLoans();
+            return;
+        }
+
+        if (viewName === "repayments") {
+            loadRepayments();
+            return;
+        }
+
+        // No separate implementation needed for the existing dashboard risk view.
+        if (false) {
+            document.getElementById("dashboardView").style.display = "block";
+
+            const oldNotice = document.getElementById("moduleNotice");
+            if (oldNotice) oldNotice.remove();
+
+            document.getElementById("dashboardView").insertAdjacentHTML(
+                "afterbegin",
+                `<div id="moduleNotice" class="table-card" style="margin-bottom:20px;">
+                    <strong>${escapeHtml(config[0])} module</strong>
+                    <p style="margin-top:8px;color:#6b7280;font-size:13px;">
+                        This section will be connected to its existing backend API in the next implementation step.
+                    </p>
+                </div>`
+            );
+        }
+    }
+
+    function setupNavigation() {
+        document.querySelectorAll(".nav-link").forEach(link => {
+            link.addEventListener("click", event => {
+                event.preventDefault();
+                const view = link.dataset.view;
+                showView(view);
+                if (view === "customers") loadCustomers();
+            });
+        });
+
+        document.getElementById("customerSearch")
+            .addEventListener("input", renderCustomers);
+
+        document.getElementById("accountSearch")
+            .addEventListener("input", renderAccounts);
+
+        document.getElementById("transactionPageSearch")
+            .addEventListener("input", renderTransactionPage);
+
+        document.getElementById("transactionPageRiskFilter")
+            .addEventListener("change", renderTransactionPage);
+
+        document.getElementById("loanSearch")
+            .addEventListener("input", renderLoans);
+
+        document.getElementById("repaymentSearch")
+            .addEventListener("input", renderRepayments);
+
+        document.getElementById("repaymentStatusFilter")
+            .addEventListener("change", renderRepayments);
+
+        document.getElementById("closeCustomerRisk")
+            .addEventListener("click", () => {
+                document.getElementById("customerRiskPanel").style.display = "none";
+            });
+    }
+
+    async function loadCustomers() {
+        const body = document.getElementById("customerTableBody");
+
+        try {
+            const response = await fetch("/api/customers");
+            if (!response.ok) throw new Error("Unable to load customers");
+
+            allCustomers = await response.json();
+            renderCustomers();
+        } catch (error) {
+            console.error(error);
+            body.innerHTML = `
+                <tr>
+                    <td colspan="5" class="table-status">
+                        Unable to load customers.
+                    </td>
+                </tr>`;
+        }
+    }
+
+    function renderCustomers() {
+        const search = document.getElementById("customerSearch")
+            .value.toLowerCase().trim();
+
+        const filtered = allCustomers.filter(customer =>
+            String(customer.customerId || "").toLowerCase().includes(search) ||
+            String(customer.fullName || "").toLowerCase().includes(search)
+        );
+
+        const body = document.getElementById("customerTableBody");
+
+        if (!filtered.length) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="5" class="table-status">No customers found.</td>
+                </tr>`;
+            document.getElementById("customerPaginationInfo").textContent =
+                "0 customers found.";
+            return;
+        }
+
+        body.innerHTML = filtered.map(customer => `
+            <tr>
+                <td><span class="transaction-id">#${customer.customerId}</span></td>
+                <td><strong>${escapeHtml(customer.fullName || "-")}</strong></td>
+                <td>${escapeHtml(customer.city || "-")}</td>
+                <td>${customer.customerSince
+            ? new Date(customer.customerSince).toLocaleDateString("en-IN")
+            : "-"}</td>
+                <td>
+                    <button class="action-button"
+                        onclick="loadCustomerRisk(${customer.customerId})">
+                        View Risk
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+
+        document.getElementById("customerPaginationInfo").textContent =
+            `Showing ${filtered.length} of ${allCustomers.length} customers.`;
+    }
+
+
+    /* =====================================================
+       ACCOUNTS
+    ===================================================== */
+
+    let allAccounts = [];
+
+    async function loadAccounts() {
+        const body = document.getElementById("accountTableBody");
+
+        try {
+            const response = await fetch("/api/accounts");
+
+            if (!response.ok) {
+                throw new Error("Unable to load accounts");
+            }
+
+            allAccounts = await response.json();
+            renderAccounts();
+
+        } catch (error) {
+            console.error("Account loading error:", error);
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="6" class="table-status">
+                        Unable to load accounts.
+                    </td>
+                </tr>`;
+        }
+    }
+
+    function renderAccounts() {
+        const search =
+            document.getElementById("accountSearch")
+                .value
+                .toLowerCase()
+                .trim();
+
+        const filteredAccounts = allAccounts.filter(account =>
+            String(account.accountId || "")
+                .toLowerCase()
+                .includes(search) ||
+            String(account.customerId || "")
+                .toLowerCase()
+                .includes(search) ||
+            String(account.accountType || "")
+                .toLowerCase()
+                .includes(search)
+        );
+
+        const body = document.getElementById("accountTableBody");
+
+        if (filteredAccounts.length === 0) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="6" class="table-status">
+                        No accounts found.
+                    </td>
+                </tr>`;
+
+            document.getElementById("accountPaginationInfo")
+                .textContent = "0 accounts found.";
+
+            return;
+        }
+
+        body.innerHTML = filteredAccounts.map(account => `
+            <tr>
+                <td>
+                    <span class="transaction-id">
+                        #${account.accountId}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHtml(account.customerId ?? "-")}
+                </td>
+
+                <td>
+                    <strong>
+                        ${escapeHtml(account.accountType || "-")}
+                    </strong>
+                </td>
+
+                <td>
+                    <span class="amount">
+                        ${Number(account.balance || 0).toLocaleString(
+            "en-IN",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        )}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="risk-badge ${
+            String(account.accountStatus || "")
+                .toUpperCase() === "ACTIVE"
+                ? "badge-low"
+                : "badge-medium"
+        }">
+                        ${escapeHtml(account.accountStatus || "-")}
+                    </span>
+                </td>
+
+                <td>
+                    ${account.openedDate
+            ? new Date(account.openedDate)
+                .toLocaleDateString("en-IN")
+            : "-"}
+                </td>
+            </tr>
+        `).join("");
+
+        document.getElementById("accountPaginationInfo")
+            .textContent =
+            `Showing ${filteredAccounts.length} of ${allAccounts.length} accounts.`;
+    }
+
+
+    /* =====================================================
+       TRANSACTIONS PAGE
+    ===================================================== */
+
+    let transactionPageData = [];
+
+    async function loadTransactionPage() {
+        const body = document.getElementById("transactionPageTableBody");
+
+        try {
+            const response = await fetch("/api/transactions/risk-details");
+
+            if (!response.ok) {
+                throw new Error("Unable to load transaction risk details");
+            }
+
+            transactionPageData = await response.json();
+            renderTransactionPage();
+
+        } catch (error) {
+            console.error("Transaction page loading error:", error);
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="7" class="table-status">
+                        Unable to load transactions.
+                    </td>
+                </tr>`;
+        }
+    }
+
+    function renderTransactionPage() {
+        const search =
+            document.getElementById("transactionPageSearch")
+                .value
+                .toLowerCase()
+                .trim();
+
+        const selectedRisk =
+            document.getElementById("transactionPageRiskFilter").value;
+
+        const filtered = transactionPageData
+            .filter(transaction => {
+                const matchesSearch =
+                    String(transaction.transactionId || "")
+                        .toLowerCase()
+                        .includes(search) ||
+                    String(transaction.transactionType || "")
+                        .toLowerCase()
+                        .includes(search);
+
+                const matchesRisk =
+                    selectedRisk === "ALL" ||
+                    transaction.riskLevel === selectedRisk;
+
+                return matchesSearch && matchesRisk;
+            })
+            .sort((a, b) => b.riskScore - a.riskScore);
+
+        const body =
+            document.getElementById("transactionPageTableBody");
+
+        if (filtered.length === 0) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="7" class="table-status">
+                        No transactions match the selected filters.
+                    </td>
+                </tr>`;
+
+            document.getElementById("transactionPagePaginationInfo")
+                .textContent = "0 transactions found.";
+
+            return;
+        }
+
+        body.innerHTML = filtered.map(transaction => {
+            const riskClass =
+                transaction.riskLevel === "HIGH"
+                    ? "badge-high"
+                    : transaction.riskLevel === "MEDIUM"
+                        ? "badge-medium"
+                        : "badge-low";
+
+            const amount =
+                Number(transaction.amount || 0).toLocaleString(
+                    "en-IN",
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                );
+
+            const date =
+                transaction.transactionDate
+                    ? new Date(transaction.transactionDate)
+                        .toLocaleDateString("en-IN")
+                    : "-";
+
+            const reasons =
+                transaction.reasons &&
+                transaction.reasons.length > 0
+                    ? transaction.reasons
+                        .map(reason =>
+                            `<span class="reason">${escapeHtml(reason)}</span>`
+                        )
+                        .join("")
+                    : `<span class="reason">No specific indicators</span>`;
+
+            return `
+                <tr>
+                    <td>
+                        <span class="transaction-id">
+                            #${transaction.transactionId}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHtml(transaction.transactionType || "-")}
+                    </td>
+
+                    <td>
+                        <span class="amount">
+                            ${escapeHtml(transaction.currency || "")}
+                            ${amount}
+                        </span>
+                    </td>
+
+                    <td>${date}</td>
+
+                    <td>
+                        <span class="score">
+                            ${Number(transaction.riskScore).toFixed(2)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="risk-badge ${riskClass}">
+                            ${escapeHtml(transaction.riskLevel || "-")}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="reason-list">
+                            ${reasons}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        document.getElementById("transactionPagePaginationInfo")
+            .textContent =
+            `Showing ${filtered.length} of ${transactionPageData.length} risk-scored transactions.`;
+    }
+
+
+    /* =====================================================
+       LOANS PAGE
+    ===================================================== */
+
+    let allLoans = [];
+
+    async function loadLoans() {
+        const body = document.getElementById("loanTableBody");
+
+        try {
+            const response = await fetch("/api/loans");
+
+            if (!response.ok) {
+                throw new Error("Unable to load loans");
+            }
+
+            allLoans = await response.json();
+            renderLoans();
+
+        } catch (error) {
+            console.error("Loan loading error:", error);
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="8" class="table-status">
+                        Unable to load loans.
+                    </td>
+                </tr>`;
+        }
+    }
+
+    function renderLoans() {
+        const search =
+            document.getElementById("loanSearch")
+                .value
+                .toLowerCase()
+                .trim();
+
+        const filtered = allLoans.filter(loan =>
+            String(loan.loanId || "").toLowerCase().includes(search) ||
+            String(loan.customerId || "").toLowerCase().includes(search) ||
+            String(loan.loanType || "").toLowerCase().includes(search)
+        );
+
+        const body = document.getElementById("loanTableBody");
+
+        if (!filtered.length) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="8" class="table-status">
+                        No loans found.
+                    </td>
+                </tr>`;
+
+            document.getElementById("loanPaginationInfo")
+                .textContent = "0 loans found.";
+
+            return;
+        }
+
+        body.innerHTML = filtered.map(loan => `
+            <tr>
+                <td>
+                    <span class="transaction-id">
+                        #${loan.loanId}
+                    </span>
+                </td>
+
+                <td>${escapeHtml(loan.customerId ?? "-")}</td>
+
+                <td>
+                    <strong>${escapeHtml(loan.loanType || "-")}</strong>
+                </td>
+
+                <td>
+                    <span class="amount">
+                        ${Number(loan.loanAmount || 0).toLocaleString(
+            "en-IN",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        )}
+                    </span>
+                </td>
+
+                <td>
+                    ${loan.interestRate != null
+            ? Number(loan.interestRate).toFixed(2) + "%"
+            : "-"}
+                </td>
+
+                <td>
+                    <span class="risk-badge ${
+            String(loan.loanStatus || "").toUpperCase() === "ACTIVE"
+                ? "badge-low"
+                : "badge-medium"
+        }">
+                        ${escapeHtml(loan.loanStatus || "-")}
+                    </span>
+                </td>
+
+                <td>
+                    ${loan.startDate
+            ? new Date(loan.startDate).toLocaleDateString("en-IN")
+            : "-"}
+                </td>
+
+                <td>
+                    ${loan.endDate
+            ? new Date(loan.endDate).toLocaleDateString("en-IN")
+            : "-"}
+                </td>
+            </tr>
+        `).join("");
+
+        document.getElementById("loanPaginationInfo")
+            .textContent =
+            `Showing ${filtered.length} of ${allLoans.length} loans.`;
+    }
+
+
+    /* =====================================================
+       REPAYMENTS PAGE
+    ===================================================== */
+
+    let allRepayments = [];
+
+    async function loadRepayments() {
+        const body = document.getElementById("repaymentTableBody");
+
+        try {
+            const response = await fetch("/api/repayments");
+
+            if (!response.ok) {
+                throw new Error("Unable to load repayments");
+            }
+
+            allRepayments = await response.json();
+            renderRepayments();
+
+        } catch (error) {
+            console.error("Repayment loading error:", error);
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="6" class="table-status">
+                        Unable to load repayments.
+                    </td>
+                </tr>`;
+        }
+    }
+
+    function renderRepayments() {
+        const search =
+            document.getElementById("repaymentSearch")
+                .value
+                .toLowerCase()
+                .trim();
+
+        const selectedStatus =
+            document.getElementById("repaymentStatusFilter").value;
+
+        const filtered = allRepayments.filter(repayment => {
+            const status =
+                String(repayment.repaymentStatus || "").toUpperCase();
+
+            const matchesSearch =
+                String(repayment.repaymentId || "")
+                    .toLowerCase()
+                    .includes(search) ||
+                String(repayment.loanId || "")
+                    .toLowerCase()
+                    .includes(search);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        const body = document.getElementById("repaymentTableBody");
+
+        if (!filtered.length) {
+            body.innerHTML = `
+                <tr>
+                    <td colspan="6" class="table-status">
+                        No repayments match the selected filters.
+                    </td>
+                </tr>`;
+
+            document.getElementById("repaymentPaginationInfo")
+                .textContent = "0 repayments found.";
+
+            return;
+        }
+
+        body.innerHTML = filtered.map(repayment => {
+            const status =
+                String(repayment.repaymentStatus || "").toUpperCase();
+
+            let statusClass = "badge-medium";
+
+            if (status === "PAID" || status === "SUCCESS") {
+                statusClass = "badge-low";
+            } else if (
+                status === "MISSED" ||
+                status === "DEFAULTED" ||
+                status === "FAILED"
+            ) {
+                statusClass = "badge-high";
+            }
+
+            return `
+                <tr>
+                    <td>
+                        <span class="transaction-id">
+                            #${repayment.repaymentId}
+                        </span>
+                    </td>
+
+                    <td>
+                        #${escapeHtml(repayment.loanId ?? "-")}
+                    </td>
+
+                    <td>
+                        ${repayment.dueDate
+                ? new Date(repayment.dueDate)
+                    .toLocaleDateString("en-IN")
+                : "-"}
+                    </td>
+
+                    <td>
+                        ${repayment.paymentDate
+                ? new Date(repayment.paymentDate)
+                    .toLocaleDateString("en-IN")
+                : "-"}
+                    </td>
+
+                    <td>
+                        <span class="risk-badge ${statusClass}">
+                            ${escapeHtml(repayment.repaymentStatus || "-")}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="amount">
+                            ${Number(repayment.repaymentAmount || 0)
+                .toLocaleString(
+                    "en-IN",
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                )}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        document.getElementById("repaymentPaginationInfo")
+            .textContent =
+            `Showing ${filtered.length} of ${allRepayments.length} repayments.`;
+    }
+
+    async function loadCustomerRisk(customerId) {
+        try {
+            const response =
+                await fetch(`/api/customers/${customerId}/risk-summary`);
+
+            if (!response.ok) throw new Error("Unable to load risk summary");
+
+            const summary = await response.json();
+
+            document.getElementById("selectedCustomerName").textContent =
+                summary.customerName || "Customer Risk Details";
+            document.getElementById("selectedCustomerId").textContent =
+                `Customer ID: ${summary.customerId}`;
+
+            document.getElementById("customerTransactionCount").textContent =
+                summary.transactionCount;
+            document.getElementById("customerLowRisk").textContent =
+                summary.lowRiskTransactions;
+            document.getElementById("customerMediumRisk").textContent =
+                summary.mediumRiskTransactions;
+            document.getElementById("customerHighRisk").textContent =
+                summary.highRiskTransactions;
+            document.getElementById("customerAverageScore").textContent =
+                Number(summary.averageRiskScore).toFixed(2);
+            document.getElementById("customerHighestScore").textContent =
+                Number(summary.highestRiskScore).toFixed(2);
+
+            document.getElementById("customerRiskPanel").style.display = "block";
+            document.getElementById("customerRiskPanel").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        } catch (error) {
+            console.error(error);
+            alert("Unable to load customer risk details.");
+        }
+    }
+
+    /* =====================================================
+       START
+    ===================================================== */
+
+    setupNavigation();
+    loadDashboardData();
+
+</script>
+
+
+</body>
+
+</html>
+```

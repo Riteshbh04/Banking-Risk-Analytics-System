@@ -1,0 +1,8 @@
+package com.banking.risk.repository;
+
+import com.banking.risk.entity.Loan;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface LoanRepository extends JpaRepository<Loan, Integer> {
+
+}
